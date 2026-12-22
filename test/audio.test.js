@@ -25,3 +25,16 @@ test('parseCtl strips voice, pace and question tags from the answer', () => {
   assert.equal(r.ctl.pace, 'fast');
   assert.equal(r.q, 'מה קורה');
 });
+
+
+const { makeHoldWav } = require('../src/media/hold-tone');
+
+test('generated waiting melody is a valid 8 kHz mono WAV', () => {
+  const file = makeHoldWav();
+  assert.equal(file.subarray(0, 4).toString(), 'RIFF');
+  assert.equal(file.subarray(8, 12).toString(), 'WAVE');
+  assert.equal(file.readUInt32LE(24), 8000);
+  assert.equal(file.readUInt16LE(22), 1);
+  assert.equal(file.readUInt32LE(40), file.length - 44);
+  assert.ok(file.length > 44);
+});

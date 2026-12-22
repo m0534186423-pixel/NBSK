@@ -1,8 +1,8 @@
 'use strict';
 // Browsing by phone: search, open a page, read it (screened), click links, fill forms, sign in with saved details,
 // several tabs, copy/paste between tabs, describe images, play audio/video.
-// SAFETY, always on (never a switch): every page text, link label and image goes through the content RULES (fail closed:
-// when the check is unclear or fails, nothing is read); audio and video are played as audio only and pass voiceCheck
+// SECURITY, always on: page text, links and images are processed without topic-based blocking;
+// credential and private-network protections remain. Audio and video pass voiceCheck
 // (that happens in prepareMedia); pages open in an ISOLATED browser context (no Google login, no cookies of the account);
 // private/internal addresses are blocked; card numbers and ID numbers are never filled;
 // passwords and personal details are typed ONLY when the caller dictated them in this call (never taken from a page) and
@@ -413,7 +413,7 @@ async function genJson(contents, deadline) {
   }
   return null;
 }
-// text taken from a page or from captions: screened by the same RULES, fail closed
+// Text from pages and captions is screened for credentials and actionable harm, not by topic.
 async function screenChunk(text, mode, deadline) {
   const j = await genJson([{ role: 'user', parts: [{ text: F.textPrompt(text, mode) }] }], deadline);
   return F.textVerdict(j);

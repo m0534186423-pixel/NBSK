@@ -89,10 +89,6 @@ const MEDIA_MAX_BYTES = mbLimit(process.env.MEDIA_MAX_MB);
 const MEDIA_PREP_MS = Number(process.env.MEDIA_PREP_MS) || 21600000; // 6 hours: practically no time limit
 // detailed answers like Gemini: whatever MAX_WORDS says, the limit is never lower than 500 words
 const MAXW = Math.min(1000, Math.max(500, parseInt(process.env.MAX_WORDS, 10) || 700));
-const EXTRA = String(process.env.EXTRA_INSTRUCTION || '')
-  .replace(/\s+/g, ' ')
-  .trim()
-  .slice(0, 2000);
 const AGAIN = sp('לא שמעתי שאל שוב');
 const ERR = sp('הייתה תקלה נסו שוב');
 
@@ -129,7 +125,6 @@ module.exports = {
   DRIVE_UPLOAD,
   ERR,
   EXT,
-  EXTRA,
   FFMPEG,
   GBASE,
   GROQ_BASE,

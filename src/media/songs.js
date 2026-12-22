@@ -9,6 +9,7 @@ const { hint } = require('../core/diagnostics');
 const { TOKEN, del, http, upload, yp } = require('../yemot/client');
 const { PHONE_AF, ffmpegRun } = require('./ffmpeg');
 const { EXT_FIRST } = require('../call/extensions');
+const { makeHoldWav } = require('./hold-tone');
 
 // ---------- songs folder: music that plays while the answer is being prepared ----------
 // SONGS_EXT = the Yemot extension (folder) that holds the songs. The caller hears the songs of the folder from the moment the question
@@ -258,6 +259,13 @@ function holdSources() {
         .map(f => path.join(HOLD_DIR, f))
     : [];
   if (fs.existsSync(HOLD_FILE)) list.push(HOLD_FILE);
+  // If the owner did not provide a waiting track, create a short original melody locally.
+  if (!list.length) {
+    fs.mkdirSync(HOLD_DIR, { recursive: true });
+    const generated = path.join(HOLD_DIR, '00-generated-waiting.wav');
+    if (!fs.existsSync(generated)) fs.writeFileSync(generated, makeHoldWav());
+    list.push(generated);
+  }
   return list.slice(0, 99);
 }
 async function uploadHoldMusic() {

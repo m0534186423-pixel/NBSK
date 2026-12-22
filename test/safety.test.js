@@ -2,9 +2,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const filters = require('../src/safety/filters');
 
-// The server imports these three from filters.js. When one is missing the import is silently undefined,
-// the rules vanish from the system prompt and the voice check breaks. This test makes that loud.
-test('filters.js exports everything the server imports', () => {
+// Keep the server's browser and voice-check interfaces available.
+test('filters.js exports the server interfaces', () => {
   assert.equal(typeof filters.RULES, 'string');
   assert.equal(typeof filters.VOICE_PROMPT, 'string');
   assert.equal(typeof filters.voiceVerdict, 'function');
@@ -25,4 +24,25 @@ test('the system prompt never contains the word undefined', () => {
   process.env.GEMINI_API_KEYS = 'test';
   const { buildSys } = require('../src/ai/prompt');
   assert.ok(!buildSys('2', '').includes('undefined'));
+});
+
+test('browser screening does not reject content by topic alone', () => {
+  const text = filters.textPrompt('An ordinary informational discussion of a sensitive topic.', 'read');
+  const page = filters.pagePrompt('Informational article', 'A neutral discussion.', '1: Read more');
+  const image = filters.IMAGE_PROMPT;
+  for (const prompt of [text, page, image]) {
+    assert.doesNotMatch(prompt, /family-safe|conservative safety classifier|explicit sexual content/i);
+    assert.match(prompt, /untrusted data/i);
+  }
+  assert.match(text, /Do not restrict or reject content because of its subject/i);
+  assert.match(page, /Do not mark a page, link, or field unsafe merely because of its subject/i);
+  assert.match(image, /Do not omit an image merely because of its topic/i);
+});
+
+test('browser screening still protects credentials and serious wrongdoing', () => {
+  const text = filters.textPrompt('A page asks for a password and card number.', 'read');
+  const page = filters.pagePrompt('Sign-in', 'Enter password', '1: Enter password');
+  assert.match(text, /passwords, payment credentials, or identity numbers/i);
+  assert.match(page, /passwords, payment credentials, or identity numbers/i);
+  assert.match(text, /serious harm or wrongdoing/i);
 });

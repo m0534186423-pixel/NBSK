@@ -23,7 +23,9 @@ test('resourceBlocked blocks media but not documents', () => {
 test('the system prompt never contains the word undefined', () => {
   process.env.GEMINI_API_KEYS = 'test';
   const { buildSys } = require('../src/ai/prompt');
-  assert.ok(!buildSys('2', '').includes('undefined'));
+  const sys = buildSys();
+  assert.ok(!sys.includes('undefined'));
+  assert.ok(!buildSys('2', 'legacy topic restriction').includes('legacy topic restriction'));
 });
 
 test('browser screening does not reject content by topic alone', () => {
